@@ -1,8 +1,8 @@
 import json
-import os
 from datetime import date
+from pathlib import Path
 
-FILE = "./retroai/knowledge.json"
+FILE = Path(__file__).resolve().parent.parent / "data" / "knowledge.json"
 PATCH = "16.3"
 
 NEW_TFT_DATA = {
@@ -22,8 +22,8 @@ with open(FILE, "r", encoding="utf-8") as f:
 
 old_patch = data["meta"].get("patch")
 
-# archive old tft
-if old_patch:
+# archive old tft (only when the patch really changes)
+if old_patch and old_patch != PATCH:
     data["archive"][old_patch] = data["tft"]
 
 # update meta
@@ -34,7 +34,6 @@ data["meta"]["last_update"] = str(date.today())
 data["tft"] = NEW_TFT_DATA
 
 # save
-os.makedirs("./retroai", exist_ok=True)
 with open(FILE, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=4, ensure_ascii=False)
 

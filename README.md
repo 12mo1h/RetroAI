@@ -12,12 +12,16 @@ It also supports math solving, QR code generation, and voice output.
 - TFT knowledge support
 
 # Project Structure
-- retro_ai.py → Main chatbot logic
-- update_tft.py → Update TFT knowledge
-- knowledge.json → AI memory database
+```
+RetroAI/
+├── core/retro_ai.py      → main chatbot logic
+├── tools/update_tft.py   → updates the TFT knowledge for a new patch
+├── data/knowledge.json   → the bot's memory (what it has learned)
+└── requirements.txt
+```
 
 # Built With
-- Python
+- Python 3
 - SymPy
 - Scikit-learn
 - pyttsx3
@@ -26,4 +30,22 @@ It also supports math solving, QR code generation, and voice output.
 # Run the Project
 ```bash
 pip install -r requirements.txt
-python retro_ai.py
+python core/retro_ai.py
+```
+
+To update the TFT data for a new patch, edit `PATCH` and `NEW_TFT_DATA` in `tools/update_tft.py`, then run:
+```bash
+python tools/update_tft.py
+```
+
+The voice works on Windows, macOS and Linux (on Linux install `espeak` first). If no voice is available, the bot still runs with text only.
+
+# Examples
+```
+You: 2*x + 4 = 10
+AI: Solution: [3]
+You: qr
+AI: give me the link for QR code
+You: hello retro
+AI: Hello there! How can I help you today?
+```

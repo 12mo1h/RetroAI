@@ -1,1 +1,4 @@
-
+sympy
+scikit-learn
+pyttsx3
+qrcode[pil]
