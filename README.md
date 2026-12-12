@@ -11,6 +11,10 @@ It also supports math solving, QR code generation, and voice output.
 - QR code generation
 - TFT knowledge support
 
+# Versions
+- **v1.1** (this repo): runs in the terminal, with voice output
+- **v2**: Discord bot edition (coming soon)
+
 # Project Structure
 ```
 RetroAI/

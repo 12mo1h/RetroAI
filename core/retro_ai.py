@@ -21,6 +21,10 @@ with open(FILE_NAME, "r", encoding="utf-8") as f:
 for key in ["meta", "personal", "tft", "archive", "generated"]:
     knowledge.setdefault(key, {})
 
+# Questions are matched in lower case, so store the keys that way too.
+for key in ["personal", "tft", "generated"]:
+    knowledge[key] = {q.lower(): a for q, a in knowledge[key].items()}
+
 def save_knowledge():
     with open(FILE_NAME, "w", encoding="utf-8") as f:
         json.dump(knowledge, f, indent=4, ensure_ascii=False)
@@ -116,16 +120,20 @@ def expand_knowledge():
     if len(questions) < 2:
         return
 
-    corpus = [q + " " + a for q, a in zip(questions, answers)]
+    # Compare the questions only: two questions that mean the same thing
+    # (e.g. "who created you" / "who is your creator") share their answers.
     vectorizer = TfidfVectorizer()
-    X = vectorizer.fit_transform(corpus)
+    X = vectorizer.fit_transform(questions)
     similarity = cosine_similarity(X)
 
     for i in range(len(questions)):
         for j in range(i + 1, len(questions)):
-            if similarity[i][j] > 0.8:
+            if similarity[i][j] > 0.8 and answers[i] != answers[j]:
+                if not isinstance(answers[i], str) or not isinstance(answers[j], str):
+                    continue
                 merged = answers[i] + " " + answers[j]
                 knowledge["generated"][questions[i]] = merged
+                knowledge["generated"][questions[j]] = merged
 
 # ================== MATCHING ==================
 def smart_match(user_input, keys):
@@ -173,7 +181,8 @@ def main():
         match = smart_match(user_input, all_keys)
 
         if match:
-            if match in knowledge["generated"]:
+            # The bot's own answer comes first; generated answers only fill gaps.
+            if match not in source:
                 speak(knowledge["generated"][match])
             else:
                 answer = source[match]
